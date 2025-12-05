@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>School Timetable System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="center-container">
+    <div class="card login-card">
+      <h1 class="app-title">School Timetable System</h1>
+      <p class="subtitle">Sign in to manage the timetable</p>
+
+      <label class="field-label">Username</label>
+      <input id="login-username" type="text" placeholder="admin" />
+
+      <label class="field-label">Password</label>
+      <input id="login-password" type="password" placeholder="••••••••" />
+
+      <button class="btn primary" onclick="login()">Login</button>
+      <p class="hint">Demo: username <b>admin</b>, password <b>admin</b></p>
+    </div>
+  </div>
+
+  <!-- APP VIEW -->
+  <div id="app-view" class="app-container hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-circle">T</div>
+        <div class="logo-text">
+          <div class="logo-title">Timetable</div>
+          <div class="logo-subtitle">NIS Uralsk</div>
+        </div>
+      </div>
+
+      <nav class="menu">
+        <button class="menu-item active" data-page="dashboard">Dashboard</button>
+        <button class="menu-item" data-page="teachers">Manage Teachers</button>
+        <button class="menu-item" data-page="classes">Manage Classes</button>
+        <button class="menu-item" data-page="rooms">Manage Rooms</button>
+        <button class="menu-item" data-page="generate">Generate Timetable</button>
+        <button class="menu-item" data-page="edit">Edit Timetable</button>
+        <button class="menu-item" data-page="view">View Timetable</button>
+        <button class="menu-item" data-page="notifications">Notifications</button>
+        <button class="menu-item" data-page="settings">Settings</button>
+      </nav>
+
+      <button class="menu-item logout" onclick="logout()">Logout</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div id="page-title" class="page-title">Dashboard</div>
+        <div class="topbar-right">
+          <button class="btn ghost" onclick="toggleDarkMode()">Toggle dark mode</button>
+          <div class="user-badge">
+            <span class="user-avatar">A</span>
+            <span class="user-name">Admin</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section id="page-dashboard" class="page-section">
+        <div class="cards-grid">
+          <div class="card stat-card">
+            <div class="stat-label">Teachers</div>
+            <div id="stat-teachers" class="stat-value">0</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">Classes</div>
+            <div id="stat-classes" class="stat-value">0</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">Rooms</div>
+            <div id="stat-rooms" class="stat-value">0</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">Conflicts</div>
+            <div id="stat-conflicts" class="stat-value stat-danger">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Recent changes</h2>
+          <ul id="recent-changes" class="list"></ul>
+        </div>
+      </section>
+
+      <!-- TEACHERS -->
+      <section id="page-teachers" class="page-section hidden">
+        <div class="section-header">
+          <h2>Manage Teachers</h2>
+          <button class="btn primary" onclick="openTeacherForm()">Add teacher</button>
+        </div>
+
+        <div class="card">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Subject</th>
+                <th>MaxHours</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="teachers-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- Teacher form -->
+        <div id="teacher-modal" class="modal hidden">
+          <div class="modal-content card">
+            <h3 id="teacher-modal-title">Add teacher</h3>
+            <label class="field-label">Name</label>
+            <input id="teacher-name" type="text" />
+            <label class="field-label">Subject</label>
+            <input id="teacher-subject" type="text" />
+            <label class="field-label">Max hours</label>
+            <input id="teacher-maxhours" type="number" min="5" max="30" />
+            <div class="modal-actions">
+              <button class="btn ghost" onclick="closeTeacherForm()">Cancel</button>
+              <button class="btn primary" onclick="saveTeacher()">Save</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CLASSES -->
+      <section id="page-classes" class="page-section hidden">
+        <div class="section-header">
+          <h2>Manage Classes</h2>
+          <button class="btn primary" onclick="openClassForm()">Add class</button>
+        </div>
+        <div class="card">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Grade</th>
+                <th>Section</th>
+                <th>Students</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="classes-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- Class form -->
+        <div id="class-modal" class="modal hidden">
+          <div class="modal-content card">
+            <h3 id="class-modal-title">Add class</h3>
+            <label class="field-label">Grade</label>
+            <input id="class-grade" type="number" min="7" max="12" />
+            <label class="field-label">Section</label>
+            <input id="class-section" type="text" maxlength="1" />
+            <label class="field-label">Students count</label>
+            <input id="class-students" type="number" min="1" max="40" />
+            <div class="modal-actions">
+              <button class="btn ghost" onclick="closeClassForm()">Cancel</button>
+              <button class="btn primary" onclick="saveClass()">Save</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROOMS -->
+      <section id="page-rooms" class="page-section hidden">
+        <div class="section-header">
+          <h2>Manage Rooms</h2>
+          <button class="btn primary" onclick="openRoomForm()">Add room</button>
+        </div>
+        <div class="card">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>Capacity</th>
+                <th>Floor</th>
+                <th>Equipment</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="rooms-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- Room form -->
+        <div id="room-modal" class="modal hidden">
+          <div class="modal-content card">
+            <h3 id="room-modal-title">Add room</h3>
+            <label class="field-label">Room type</label>
+            <input id="room-type" type="text" />
+            <label class="field-label">Capacity</label>
+            <input id="room-capacity" type="number" min="10" max="40" />
+            <label class="field-label">Floor</label>
+            <input id="room-floor" type="number" min="1" max="4" />
+            <label class="field-label">Equipment</label>
+            <input id="room-equipment" type="text" />
+            <div class="modal-actions">
+              <button class="btn ghost" onclick="closeRoomForm()">Cancel</button>
+              <button class="btn primary" onclick="saveRoom()">Save</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GENERATE TIMETABLE -->
+      <section id="page-generate" class="page-section hidden">
+        <div class="section-header">
+          <h2>Generate Timetable</h2>
+          <div class="section-actions">
+            <button class="btn ghost" onclick="checkConflicts()">Check conflicts</button>
+            <button class="btn primary" onclick="generateTimetable()">Generate timetable</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Status</h3>
+          <p id="generate-status">No timetable generated yet.</p>
+          <ul id="conflicts-list" class="list"></ul>
+        </div>
+      </section>
+
+      <!-- EDIT TIMETABLE (DRAG & DROP) -->
+      <section id="page-edit" class="page-section hidden">
+        <div class="section-header">
+          <h2>Edit Timetable</h2>
+          <p class="subtitle">Drag and drop lessons between cells.</p>
+        </div>
+        <div class="card">
+          <div id="timetable-grid" class="timetable-grid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW TIMETABLE -->
+      <section id="page-view" class="page-section hidden">
+        <div class="section-header">
+          <h2>View Timetable</h2>
+        </div>
+        <div class="card">
+          <div class="filters-row">
+            <label>
+              View by:
+              <select id="view-mode" onchange="renderViewTimetable()">
+                <option value="class">Class</option>
+                <option value="teacher">Teacher</option>
+                <option value="room">Room</option>
+              </select>
+            </label>
+            <label>
+              Value:
+              <input id="view-value" type="text" placeholder="e.g. 11A or Laura" oninput="renderViewTimetable()" />
+            </label>
+          </div>
+          <div id="view-timetable-grid" class="timetable-grid small"></div>
+        </div>
+      </section>
+
+      <!-- NOTIFICATIONS -->
+      <section id="page-notifications" class="page-section hidden">
+        <div class="section-header">
+          <h2>Notifications</h2>
+        </div>
+        <div class="card">
+          <ul id="notifications-list" class="list"></ul>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="page-settings" class="page-section hidden">
+        <div class="section-header">
+          <h2>Settings</h2>
+        </div>
+        <div class="card">
+          <h3>Profile</h3>
+          <p>Name: Admin</p>
+          <p>Email: admin@example.com</p>
+          <hr />
+          <h3>Change password</h3>
+          <label class="field-label">Current password</label>
+          <input type="password" />
+          <label class="field-label">New password</label>
+          <input type="password" />
+          <label class="field-label">Confirm new password</label>
+          <input type="password" />
+          <button class="btn primary">Update password (demo)</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
